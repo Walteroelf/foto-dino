@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Foto-Dino</title>
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="kopf">
+  <h1>Foto-Dino</h1>
+  <span class="marke" id="spielerMarke" hidden></span>
+</header>
+
+<main>
+  <!-- ========== Foto machen ========== -->
+  <section id="kamera" data-zustand="laedt" hidden>
+    <div class="kamera-raster">
+      <div class="buehne" id="buehne">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="maske" aria-hidden="true"></div>
+        <img id="ergebnis" alt="Dein Foto" hidden>
+        <div id="zaehler" aria-live="assertive"></div>
+        <p id="fehlertext" role="status" hidden></p>
+      </div>
+
+      <div class="steuerung">
+        <h2 id="kameraTitel">Dein Foto</h2>
+        <p class="leise-text" id="hilfe">Stell dich in den Kreis. Dann tippe auf „Foto machen“. Du hast 3 Sekunden.</p>
+
+        <label class="nur-live">Kamera
+          <select id="kameraWahl" aria-label="Kamera wählen"></select>
+        </label>
+        <label class="nur-live">Näher ran
+          <input type="range" id="zoom" min="1" max="3" step="0.1" value="1">
+        </label>
+        <label>Name (freiwillig)
+          <input type="text" id="name" maxlength="16" autocomplete="off">
+        </label>
+
+        <div class="reihe">
+          <button id="fotoKnopf" class="knopf nur-live" type="button">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Foto machen
+          </button>
+          <button id="losKnopf" class="knopf gruen nur-foto" type="button">
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+            Los geht’s
+          </button>
+          <button id="nochmalKnopf" class="knopf leise nur-foto" type="button">Nochmal</button>
+          <button id="dateiKnopf" class="knopf leise nur-live" type="button">Bild aus Datei</button>
+          <button id="ohneKnopf" class="knopf leise nur-live" type="button">Ohne Foto spielen</button>
+          <button id="zurueckKnopf" class="knopf leise" type="button" hidden>Zurück zum Spiel</button>
+        </div>
+        <input type="file" id="datei" accept="image/*" hidden>
+        <p class="leise-text">Das Foto bleibt nur im Speicher dieser Seite. Beim Neuladen ist es weg.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Spiel ========== -->
+  <section id="spiel" hidden>
+    <div class="anzeige">
+      <span>Punkte <output id="punkte">0</output></span>
+      <span>Beste hier <output id="beste">0</output></span>
+      <button id="neuKnopf" class="knopf leise klein" type="button">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Neuer Spieler
+      </button>
+    </div>
+
+    <div class="feld" id="feld">
+      <canvas id="leinwand" aria-label="Spielfeld: Dein Kopf läuft und springt über Hindernisse" role="img"></canvas>
+      <div id="meldung" class="meldung" aria-live="polite">
+        <p id="meldungText">Leertaste oder Tippen: Los!</p>
+        <button id="startKnopf" class="knopf gruen" type="button">Start</button>
+      </div>
+    </div>
+
+    <div class="tasten">
+      <button id="springKnopf" class="knopf riesig" type="button" aria-label="Springen">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Springen
+      </button>
+      <button id="duckKnopf" class="knopf riesig gelb" type="button" aria-label="Ducken (gedrückt halten)">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Ducken
+      </button>
+    </div>
+    <p class="leise-text">Tasten: Leertaste oder Pfeil hoch = springen, Pfeil runter = ducken. Auf dem Bildschirm: oben tippen = springen, unten halten = ducken.</p>
+
+    <div class="unten">
+      <section class="rangliste" aria-labelledby="rangTitel">
+        <h2 id="rangTitel">Rangliste</h2>
+        <ol id="rangliste"></ol>
+        <p id="rangLeer" class="leise-text">Noch keine Punkte.</p>
+      </section>
+
+      <details class="einstellungen">
+        <summary>Einstellungen</summary>
+        <div class="gruppe">
+          <label>Tempo
+            <select id="tempo">
+              <option value="langsam">Langsam</option>
+              <option value="normal">Normal</option>
+              <option value="schnell">Schnell</option>
+            </select>
+          </label>
+          <label class="wahl"><input type="checkbox" id="voegel"> Vögel (zum Ducken)</label>
+          <label class="wahl"><input type="checkbox" id="ton"> Töne</label>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <p class="leise-text" id="offline"></p>
+  <p class="leise-text">© 2026 Walteroelf · Work in Progress · <a href="LICENSE.md">CC BY-NC-SA 4.0</a></p>
+</footer>
+
+<script src="js/spiel.js"></script>
+<script src="js/kamera.js"></script>
+</body>
+</html>
